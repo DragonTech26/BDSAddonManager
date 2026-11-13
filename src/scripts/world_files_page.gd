@@ -322,5 +322,4 @@ func _on_recent_delete_pressed(index: int):
 func _on_visibility_changed() -> void:
 	if titlebar == null:
 		await ready
-		titlebar.text = "World Files"
 	titlebar.text = "World Files"
