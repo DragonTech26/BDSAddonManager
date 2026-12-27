@@ -264,17 +264,24 @@ func _order_and_split(all_list: Array, active_json_list: Array, inactive_list: A
 	for item in ordered_active:
 		active_json_list.append(item)
 
-	# Build inactive list (in any natural order)
+	# Rebuild the full list with active packs first in JSON order.
+	var active_ids := { }
+	var ordered_all: Array = []
+	for item in ordered_active:
+		if not active_ids.has(item.pack_id):
+			active_ids[item.pack_id] = true
+			ordered_all.append(item)
+
+	# Append inactive packs in their existing manifest order.
+	inactive_list.clear()
 	for item in all_list:
-		if not map[item.pack_id] in ordered_active:
-			# actually check by ID
-			var found := false
-			for act in ordered_active:
-				if act.pack_id == item.pack_id:
-					found = true
-					break
-			if not found:
-				inactive_list.append(item)
+		if not active_ids.has(item.pack_id):
+			inactive_list.append(item)
+			ordered_all.append(item)
+
+	all_list.clear()
+	for item in ordered_all:
+		all_list.append(item)
 
 	if DEBUG_JSON:
 		print("\n[INACTIVE]")
