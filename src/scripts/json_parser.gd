@@ -195,8 +195,13 @@ func _load_full_manifest(path: String) -> ManifestInfo:
 	var info := ManifestInfo.new()
 
 	# Header
-	info.name = h.get("name", "")
-	info.description = h.get("description", "")
+	var pack_name := str(h.get("name", ""))
+	var description := str(h.get("description", ""))
+	var translations: Array[Dictionary] = []
+	if pack_name == "pack.name" or description == "pack.description":
+		translations = _load_pack_translations(path)
+	info.name = _resolve_pack_placeholder(pack_name, "pack.name", translations)
+	info.description = _resolve_pack_placeholder(description, "pack.description", translations)
 	info.pack_id = h.get("uuid", "")
 	info.version = _parse_version(h.get("version"))
 	info.min_engine_version = _parse_version(h.get("min_engine_version"))
@@ -224,6 +229,53 @@ func _load_full_manifest(path: String) -> ManifestInfo:
 		print(JSON.stringify(root, "\t"))
 
 	return info
+
+
+func _load_pack_translations(manifest_path: String) -> Array[Dictionary]:
+	var translations: Array[Dictionary] = []
+	var texts_path := manifest_path.get_base_dir().path_join("texts")
+
+	for language in ["en_US", "en_GB"]:
+		var language_path := texts_path.path_join(language + ".lang")
+		if FileAccess.file_exists(language_path):
+			translations.append(_parse_language_file(language_path))
+
+	return translations
+
+
+func _parse_language_file(path: String) -> Dictionary:
+	var text := FileAccess.get_file_as_string(path)
+	if text.begins_with("\uFEFF"):
+		text = text.substr(1)
+
+	var translations: Dictionary = {}
+	for raw_line in text.split("\n"):
+		var line: String = raw_line.strip_edges()
+		if line.is_empty() or line.begins_with("#") or line.begins_with("//"):
+			continue
+
+		var separator := line.find("=")
+		if separator < 0:
+			continue
+
+		var key := line.substr(0, separator).strip_edges()
+		if key.is_empty():
+			continue
+		translations[key] = line.substr(separator + 1).strip_edges()
+
+	return translations
+
+
+func _resolve_pack_placeholder(value: String, placeholder: String, translations: Array[Dictionary]) -> String:
+	if value != placeholder:
+		return value
+
+	for language in translations:
+		var translated_value := str(language.get(placeholder, "")).strip_edges()
+		if not translated_value.is_empty():
+			return translated_value
+
+	return value
 
 
 func _parse_version(value) -> Array[int]:
