@@ -30,6 +30,9 @@ const DEFAULT_PREFIXES: Dictionary = {
 		"fall drop",
 		"winter drop",
 		"vanilla voxel shapes",
+		"offhand_parity",
+		"nether spawning rebalancing",
+		"editor annotations behavior pack"
 	],
 	RESOURCE_PACKS_SECTION: [
 		"resourcepack.",
