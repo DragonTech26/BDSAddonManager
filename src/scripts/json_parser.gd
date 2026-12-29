@@ -245,7 +245,7 @@ func _load_pack_translations(manifest_path: String) -> Array[Dictionary]:
 
 func _parse_language_file(path: String) -> Dictionary:
 	var text := FileAccess.get_file_as_string(path)
-	if text.begins_with("\uFEFF"):
+	if not text.is_empty() and text.unicode_at(0) == 0xFEFF:
 		text = text.substr(1)
 
 	var translations: Dictionary = {}
